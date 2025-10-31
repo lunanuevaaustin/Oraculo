@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oráculo de los Arcángeles - LUNA NUEVA</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: #f5f5f5;
+        color: #333;
+        padding: 20px;
+        text-align: center;
+    }
+    h1 {
+        color: #6a0dad;
+    }
+    input[type="number"] {
+        width: 60px;
+        padding: 5px;
+        font-size: 16px;
+    }
+    button {
+        margin: 5px;
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    #mostrarBtn { background-color: #6a0dad; color: white; }
+    #aleatoriaBtn { background-color: #ff69b4; color: white; }
+    #limpiarBtn { background-color: #ccc; }
+    #carta {
+        margin-top: 20px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: left;
+    }
+    .titulo { font-weight: bold; font-size: 20px; color: #6a0dad; }
+    .mensaje, .afirmacion, .ritual, .energia { margin-top: 10px;font-size: 18px; }
+    .label { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Oráculo de los Arcángeles</h1>
+<h2>Campamento Holistico - LUNA NUEVA</h2>
+<p>Ingresa un número del 1 al 100 y descubre tu mensaje.</p>
+
+<input type="number" id="numeroCarta" min="1" max="100">
+<button id="mostrarBtn">Mostrar</button>
+<button id="aleatoriaBtn">Aleatoria</button>
+<button id="limpiarBtn">Limpiar</button>
+
+<div id="carta"></div>
+
+<script>
+const cards = [
+    {
+        numero: 1,
+        titulo: "ARCÁNGEL MIGUEL – Protección Divina",
+        mensaje: "Confía. Estás a salvo en los brazos de la Luz. No hay sombra que pueda tocarte cuando recuerdas quién eres.",
+        afirmacion: "Estoy protegido por la luz divina en todo momento.",
+        ritual: "Visualiza una espada azul cortando los miedos a tu alrededor.",
+        energia: "Valor, justicia, fortaleza interior."
+    },
+    {
+        numero: 2,
+        titulo: "ARCÁNGEL RAFAEL – Sanación y Esperanza",
+        mensaje: "Tu cuerpo y tu corazón saben cómo sanar. Permite que el amor te restaure.",
+        afirmacion: "La sanación fluye en mí como un río de luz verde.",
+        ritual: "Coloca tus manos sobre el pecho y respira luz verde esmeralda.",
+        energia: "Salud, restauración, fe."
+    },
+    {
+        numero: 3,
+        titulo: "ARCÁNGEL GABRIEL – Mensajero de la Verdad",
+        mensaje: "Tu voz es un instrumento del cielo. Habla con amor, incluso cuando temas.",
+        afirmacion: "Mi voz es clara, amorosa y está guiada por la verdad.",
+        ritual: "Escribe sin pensar durante 3 minutos lo que tu alma desea expresar.",
+        energia: "Comunicación, creatividad, pureza."
+    },
+    {
+        numero: 4,
+        titulo: "ARCÁNGEL URIEL – Luz del Entendimiento",
+        mensaje: "Cuando parece no haber salida, enciende tu luz interior. Ahí vive la sabiduría.",
+        afirmacion: "La claridad divina ilumina cada paso de mi camino.",
+        ritual: "Enciende una vela dorada y pídele a Uriel comprensión y dirección.",
+        energia: "Inspiración, soluciones, visión clara."
+    },
+    {
+        numero: 5,
+        titulo: "ARCÁNGEL CHAMUEL – Amor Incondicional",
+        mensaje: "El amor que buscas ya vive dentro de ti. Permítelo florecer sin miedo.",
+        afirmacion: "Yo soy amor en acción.",
+        ritual: "Mira tu reflejo y repite palabras de ternura hacia ti mismo.",
+        energia: "Relaciones, compasión, unión."
+    },
+    {
+        numero: 6,
+        titulo: "ARCÁNGEL JOFIEL – Belleza Interior",
+        mensaje: "Embellece tus pensamientos y el mundo reflejará tu luz.",
+        afirmacion: "Mi mente es un jardín donde florecen pensamientos luminosos.",
+        ritual: "Escribe tres cosas hermosas de ti y léelas en voz alta frente a un espejo.",
+        energia: "Alegría, creatividad, positividad."
+    },
+    {
+        numero: 7,
+        titulo: "ARCÁNGEL ZADQUIEL – Perdón y Transformación",
+        mensaje: "Perdonar es recordar sin dolor. Libera para renacer.",
+        afirmacion: "Yo perdono y transformo mi historia en luz.",
+        ritual: "Visualiza una llama violeta purificando tus recuerdos.",
+        energia: "Transmutación, liberación, misericordia."
+    },
+    {
+        numero: 8,
+        titulo: "ARCÁNGEL HANIEL – Intuición y Gracia",
+        mensaje: "Escucha la voz sutil de tu alma. La intuición es la palabra del cielo en tu corazón.",
+        afirmacion: "Confío en mi intuición y sigo la guía divina.",
+        ritual: "Medita con una piedra de luna bajo la luz suave de una vela.",
+        energia: "Feminidad sagrada, receptividad, equilibrio."
+    },
+    {
+        numero: 9,
+        titulo: "ARCÁNGEL METATRÓN – Orden Divino",
+        mensaje: "Todo está alineado, incluso aquello que no comprendes. Tu camino tiene propósito.",
+        afirmacion: "Confío en el orden divino de mi vida.",
+        ritual: "Visualiza geometrías sagradas girando en tu alrededor, ordenando tu energía.",
+        energia: "Propósito, ascensión, conexión celestial."
+    },
+    {
+        numero: 10,
+        titulo: "ARCÁNGEL SANDALFÓN – Oraciones Escuchadas",
+        mensaje: "Ninguna oración se pierde. Todo deseo puro encuentra su camino a la luz.",
+        afirmacion: "Mis oraciones son escuchadas y respondidas.",
+        ritual: "Escribe un deseo y guárdalo bajo una planta o flor.",
+        energia: "Fe, paciencia, manifestación."
+    },
+    {
+    numero: 11,
+    titulo: "ARCÁNGEL ARIEL – Naturaleza y Abundancia",
+    mensaje: "El universo prospera contigo cuando vives en gratitud.",
+    afirmacion: "Estoy rodeado de abundancia natural.",
+    ritual: "Camina descalzo sobre la tierra y siente el pulso de la vida.",
+    energia: "Prosperidad, tierra, conexión con Gaia."
+},
+{
+    numero: 12,
+    titulo: "ARCÁNGEL RAGUEL – Armonía y Justicia",
+    mensaje: "Donde hay desorden, siembra comprensión. La paz comienza en ti.",
+    afirmacion: "Equilibro mis pensamientos y mis emociones con amor.",
+    ritual: "Visualiza una balanza dorada equilibrando tu energía interior.",
+    energia: "Diplomacia, equilibrio, justicia divina."
+},
+{
+    numero: 13,
+    titulo: "ARCÁNGEL JEREMIEL – Renacimiento",
+    mensaje: "Tu pasado no te define; fue el maestro que te preparó para brillar.",
+    afirmacion: "Honro mi historia y abrazo mi transformación.",
+    ritual: "Escribe tres lecciones que agradeces de tus desafíos pasados.",
+    energia: "Evaluación, perdón, crecimiento."
+},
+{
+    numero: 14,
+    titulo: "ARCÁNGEL RAZIEL – Misterio y Conocimiento",
+    mensaje: "Los secretos del universo se revelan cuando el corazón está en paz.",
+    afirmacion: "Confío en la sabiduría divina que se despierta en mí.",
+    ritual: "Medita visualizando un libro luminoso abriéndose frente a ti.",
+    energia: "Magia, revelación, sabiduría interna."
+},
+{
+    numero: 15,
+    titulo: "ARCÁNGEL AZRAEL – Trascendencia y Paz",
+    mensaje: "El cambio no es el final, sino un nuevo amanecer en otro plano de amor.",
+    afirmacion: "Acepto el cambio con serenidad y gratitud.",
+    ritual: "Enciende una vela blanca y honra tus cierres o pérdidas.",
+    energia: "Duelo, consuelo, transformación."
+},
+{
+    numero: 16,
+    titulo: "ARCÁNGEL BARACHIEL – Bendiciones",
+    mensaje: "Abre tus manos. Las bendiciones llegan cuando el corazón se rinde al amor.",
+    afirmacion: "Estoy abierto a recibir las bendiciones del cielo.",
+    ritual: "Agradece en voz alta tres regalos invisibles de tu día.",
+    energia: "Gratitud, alegría, milagros cotidianos."
+},
+{
+    numero: 17,
+    titulo: "ARCÁNGEL JOFAEL – Luz Mental",
+    mensaje: "Cada pensamiento es una semilla. Siembra ideas que eleven tu alma.",
+    afirmacion: "Elijo pensamientos de luz y amor.",
+    ritual: "Escribe un pensamiento negativo y cámbialo por su versión luminosa.",
+    energia: "Mente clara, enfoque positivo, optimismo."
+},
+{
+    numero: 18,
+    titulo: "ARCÁNGEL MURIEL – Empatía y Compasión",
+    mensaje: "Tu sensibilidad no es debilidad, es un canal para el amor del Creador.",
+    afirmacion: "Mi corazón compasivo es mi mayor fuerza.",
+    ritual: "Lleva una flor contigo hoy como símbolo de ternura.",
+    energia: "Empatía, ternura, servicio amoroso."
+},
+{
+    numero: 19,
+    titulo: "ARCÁNGEL SARIEL – Ciclos y Comprensión",
+    mensaje: "Todo tiene su tiempo. La vida se mueve en perfecta sincronía.",
+    afirmacion: "Fluyo con los ciclos de la vida con serenidad.",
+    ritual: "Observa el amanecer o el atardecer en silencio, sintiendo los ritmos divinos.",
+    energia: "Tiempos divinos, madurez espiritual, paciencia."
+},
+{
+    numero: 20,
+    titulo: "ARCÁNGEL ANAEL – Amor Universal",
+    mensaje: "El amor no se limita a una persona; es una frecuencia que todo lo une.",
+    afirmacion: "Soy parte del amor que sostiene el universo.",
+    ritual: "Visualiza una luz rosada envolviendo la Tierra entera.",
+    energia: "Unidad, conexión, paz global."
+},
+{
+    numero: 21,
+    titulo: "FE – El Puente Invisible",
+    mensaje: "Cree incluso cuando no ves el camino. La fe abre puertas donde solo había muros.",
+    afirmacion: "Mi fe sostiene mi camino y me guía a la luz.",
+    ritual: "Coloca tus manos sobre el corazón y repite tres veces: 'Confío.'",
+    energia: "Certeza interior, conexión divina, confianza en el proceso."
+},
+{
+    numero: 22,
+    titulo: "GRATITUD – La Semilla de la Abundancia",
+    mensaje: "Cuando agradeces, multiplicas la luz en tu vida.",
+    afirmacion: "Agradezco todo lo que soy, todo lo que tengo y todo lo que llega.",
+    ritual: "Escribe 5 cosas por las que das gracias antes de dormir.",
+    energia: "Prosperidad, alegría, apertura."
+},
+{
+    numero: 23,
+    titulo: "HUMILDAD – La Fuerza Silenciosa",
+    mensaje: "El alma humilde no necesita demostrar, solo brilla con verdad.",
+    afirmacion: "Camino con sencillez y amor en cada paso.",
+    ritual: "Realiza una acción bondadosa en silencio, sin contarlo a nadie.",
+    energia: "Sabiduría, autenticidad, serenidad."
+},
+{
+    numero: 24,
+    titulo: "ALEGRÍA – El Canto del Alma",
+    mensaje: "La alegría es oración pura; cuando ríes, el universo celebra contigo.",
+    afirmacion: "Mi corazón danza con alegría divina.",
+    ritual: "Escucha una canción que te eleve y deja que tu cuerpo se mueva libremente.",
+    energia: "Vitalidad, celebración, optimismo."
+},
+{
+    numero: 25,
+    titulo: "COMPASIÓN – El Rostro del Amor",
+    mensaje: "Ver con compasión es mirar con los ojos de los ángeles.",
+    afirmacion: "Mi corazón irradia ternura hacia mí y hacia los demás.",
+    ritual: "Piensa en alguien que te haya herido y envíale luz rosada.",
+    energia: "Perdón, ternura, empatía."
+},
+{
+    numero: 26,
+    titulo: "PACIENCIA – El Tiempo Divino",
+    mensaje: "El universo no llega tarde. Todo ocurre justo cuando estás listo para recibirlo.",
+    afirmacion: "Acepto los ritmos divinos con calma y confianza.",
+    ritual: "Medita observando tu respiración durante 3 minutos sin intervenirla.",
+    energia: "Serenidad, madurez, sabiduría interior."
+},
+{
+    numero: 27,
+    titulo: "VOLUNTAD – La Llama Interior",
+    mensaje: "Tu voluntad es el motor del alma. No temas avanzar; el cielo camina contigo.",
+    afirmacion: "Mi voluntad está alineada con la voluntad divina.",
+    ritual: "Enciende una vela y di: 'Actúo con propósito y amor.'",
+    energia: "Determinación, poder espiritual, propósito."
+},
+{
+    numero: 28,
+    titulo: "PERDÓN – Liberar para Volar",
+    mensaje: "El perdón no cambia el pasado, pero transforma tu presente.",
+    afirmacion: "Elijo liberar y sanar mi corazón.",
+    ritual: "Escribe el nombre o situación a perdonar y quémalo con una intención de luz.",
+    energia: "Libertad, paz interior, renovación."
+},
+{
+    numero: 29,
+    titulo: "ESPERANZA – El Faro del Alma",
+    mensaje: "Aun en la noche más oscura, una chispa de esperanza puede encender el amanecer.",
+    afirmacion: "La esperanza vive en mí y guía mi camino.",
+    ritual: "Coloca una vela blanca frente a ti y obsérvala respirando profundamente.",
+    energia: "Confianza, luz en la oscuridad, renacimiento."
+},
+{
+    numero: 30,
+    titulo: "TERNURA – El Lenguaje del Cielo",
+    mensaje: "La ternura cura lo que la dureza hiere. Sé suave contigo.",
+    afirmacion: "Me trato con dulzura y suavizo mi mirada ante la vida.",
+    ritual: "Abraza un objeto querido o una mascota y siente la calidez del amor.",
+    energia: "Sanación emocional, amor propio, empatía."
+},
+{
+    numero: 31,
+    titulo: "SILENCIO – El Santuario del Alma",
+    mensaje: "En el silencio oyes la voz de Dios.",
+    afirmacion: "Mi alma encuentra paz en la quietud.",
+    ritual: "Pasa 5 minutos en completo silencio, escuchando tu respiración.",
+    energia: "Introspección, claridad, conexión divina."
+},
+{
+    numero: 32,
+    titulo: "ENTREGA – Soltar el Control",
+    mensaje: "Cuando sueltas, das permiso al universo de sorprenderte.",
+    afirmacion: "Me entrego al fluir divino con confianza.",
+    ritual: "Visualiza tus preocupaciones convirtiéndose en luz y elevándose al cielo.",
+    energia: "Fe, rendición, desapego consciente."
+},
+{
+    numero: 33,
+    titulo: "PUREZA – Luz del Corazón",
+    mensaje: "La pureza no es perfección, es verdad sin máscaras.",
+    afirmacion: "Soy puro en intención y en propósito.",
+    ritual: "Lava tus manos lentamente con agua mientras piensas: 'Renuevo mi energía.'",
+    energia: "Claridad, limpieza energética, inocencia."
+},
+{
+    numero: 34,
+    titulo: "BONDAD – Manos del Amor",
+    mensaje: "Un gesto de bondad puede cambiar el día de un alma entera.",
+    afirmacion: "Extiendo mi bondad sin esperar recompensa.",
+    ritual: "Haz una acción amable hoy por alguien desconocido.",
+    energia: "Servicio, amor activo, generosidad."
+},
+{
+    numero: 35,
+    titulo: "RESPETO – Reconocer la Divinidad",
+    mensaje: "Respetar es honrar la chispa divina en todo ser.",
+    afirmacion: "Honro la luz en mí y en los demás.",
+    ritual: "Coloca tus manos en posición de oración e inclina tu cabeza con humildad.",
+    energia: "Dignidad, equilibrio, armonía."
+},
+{
+    numero: 36,
+    titulo: "DICERNIMIENTO – Sabiduría en Acción",
+    mensaje: "No todo lo que brilla es verdad; tu corazón sabe reconocer la luz real.",
+    afirmacion: "Mi intuición me guía con claridad y confianza.",
+    ritual: "Antes de tomar una decisión, respira y pregúntate: ¿Esto me acerca al amor o al miedo?",
+    energia: "Clarividencia, equilibrio mental, sabiduría práctica."
+},
+{
+    numero: 37,
+    titulo: "EMPATÍA – Sentir con el Alma",
+    mensaje: "Sentir la emoción de otro es un acto sagrado de unión.",
+    afirmacion: "Mi sensibilidad es un puente de comprensión.",
+    ritual: "Coloca tus manos sobre el corazón y envía luz a alguien que sufre.",
+    energia: "Compasión activa, conexión emocional, apertura."
+},
+{
+    numero: 38,
+    titulo: "ALEGRÍA INTERIOR – Luz sin Motivo",
+    mensaje: "La verdadera alegría no depende de lo que pasa afuera, sino de lo que florece dentro.",
+    afirmacion: "Encuentro gozo en simplemente ser.",
+    ritual: "Sonríe conscientemente durante 1 minuto y siente la expansión de tu energía.",
+    energia: "Paz interior, ligereza, gratitud."
+},
+{
+    numero: 39,
+    titulo: "CLARIDAD – Ver con los Ojos del Alma",
+    mensaje: "Cuando tu mente calla, el alma revela su sabiduría.",
+    afirmacion: "Mi visión interior es clara y luminosa.",
+    ritual: "Medita observando una llama durante 2 minutos sin distraerte.",
+    energia: "Comprensión, lucidez, enfoque."
+},
+{
+    numero: 40,
+    titulo: "TRANSFORMACIÓN – Renacer en Luz",
+    mensaje: "Cada final es un nuevo principio. Abraza el cambio con fe.",
+    afirmacion: "Me transformo en una versión más amorosa de mí mismo.",
+    ritual: "Escribe lo que deseas dejar atrás y entiérralo bajo tierra o una planta.",
+    energia: "Renacimiento, evolución, expansión del alma."
+},
+{
+    numero: 41,
+    titulo: "RAYO DORADO – Poder y Propósito",
+    mensaje: "La luz dorada del universo te recuerda tu misión y la fuerza que llevas dentro.",
+    afirmacion: "Mi propósito brilla con claridad y fuerza.",
+    ritual: "Visualiza un rayo dorado iluminando tu pecho, llenándote de energía.",
+    energia: "Poder interior, claridad, propósito."
+},
+{
+    numero: 42,
+    titulo: "RAYO ROSA – Amor Incondicional",
+    mensaje: "El amor puro fluye sin condiciones. Permite que llegue a cada rincón de tu ser.",
+    afirmacion: "Mi corazón irradia amor hacia mí y hacia todos los seres.",
+    ritual: "Cierra los ojos y siente un abrazo rosado de luz cubriendo tu cuerpo.",
+    energia: "Amor universal, ternura, compasión."
+},
+{
+    numero: 43,
+    titulo: "RAYO VIOLETA – Transmutación",
+    mensaje: "La llama violeta transforma las energías densas en luz pura.",
+    afirmacion: "Libero lo que no me sirve y me transformo en luz.",
+    ritual: "Visualiza una espiral violeta elevando tus miedos y preocupaciones.",
+    energia: "Perdón, cambio, purificación."
+},
+{
+    numero: 44,
+    titulo: "RAYO AZUL – Protección Divina",
+    mensaje: "Mi luz azul forma un escudo invisible a tu alrededor, asegurando tu seguridad.",
+    afirmacion: "Estoy protegido por la luz divina en cada paso que doy.",
+    ritual: "Visualiza un escudo azul alrededor de tu aura antes de salir de casa o meditar.",
+    energia: "Seguridad, coraje, protección."
+},
+{
+    numero: 45,
+    titulo: "RAYO AMARILLO – Claridad Mental",
+    mensaje: "El pensamiento claro ilumina el camino y revela las soluciones.",
+    afirmacion: "Mi mente está clara y enfocada en la luz y la verdad.",
+    ritual: "Respira profundamente y visualiza tu mente iluminada con un resplandor amarillo.",
+    energia: "Sabiduría, concentración, discernimiento."
+},
+{
+    numero: 46,
+    titulo: "RAYO ARCOÍRIS – Integración y Alegría",
+    mensaje: "Cada color es un rayo de energía que te recuerda tu totalidad y conexión.",
+    afirmacion: "Integro todas mis energías y brillo con armonía.",
+    ritual: "Observa un arcoíris o visualízalo cubriéndote con sus colores.",
+    energia: "Equilibrio, alegría, plenitud."
+},
+{
+    numero: 47,
+    titulo: "RAYO TURQUESA – Comunicación Divina",
+    mensaje: "Tu voz y tu expresión son el canal de la divinidad. Habla con claridad y amor.",
+    afirmacion: "Mi comunicación es sincera y llena de luz.",
+    ritual: "Canta, recita o escribe algo que te inspire y fluye con libertad.",
+    energia: "Expresión, creatividad, claridad."
+},
+{
+    numero: 48,
+    titulo: "RAYO ROSA PÁLIDO – Compasión Suave",
+    mensaje: "El toque delicado del corazón puede cambiar vidas.",
+    afirmacion: "Irradio ternura y comprensión hacia todo ser.",
+    ritual: "Abraza a alguien con intención de transmitir paz y amor.",
+    energia: "Empatía, amor tranquilo, cuidado."
+},
+{
+    numero: 49,
+    titulo: "RAYO ROJO – Fuerza y Vitalidad",
+    mensaje: "La energía de la vida te impulsa a actuar con determinación y pasión.",
+    afirmacion: "Mi fuerza vital me conecta con el universo y mi propósito.",
+    ritual: "Haz un movimiento físico (caminar, estiramiento, danza) mientras imaginas un fuego rojo en tu corazón.",
+    energia: "Energía, motivación, valentía."
+},
+{
+    numero: 50,
+    titulo: "RAYO VERDE – Sanación y Renovación",
+    mensaje: "La luz verde sana cuerpo, mente y espíritu, equilibrando tus energías.",
+    afirmacion: "Mi cuerpo y alma se regeneran con cada respiro.",
+    ritual: "Visualiza una luz verde envolviendo tu cuerpo mientras inhalas profundamente.",
+    energia: "Sanación, equilibrio, vitalidad."
+},
+{
+    numero: 51,
+    titulo: "RAYO PLATEADO – Intuición y Conexión",
+    mensaje: "La luz plateada despierta la sabiduría del alma y la guía divina.",
+    afirmacion: "Confío en las señales y en mi intuición celestial.",
+    ritual: "Medita con luz tenue y visualiza un halo plateado sobre tu cabeza.",
+    energia: "Intuición, claridad espiritual, conexión superior."
+},
+{
+    numero: 52,
+    titulo: "RAYO BLANCO – Purificación y Paz",
+    mensaje: "La luz blanca limpia todo lo que no resuena con tu alma.",
+    afirmacion: "Estoy envuelto en pureza y armonía divina.",
+    ritual: "Visualiza una lluvia de luz blanca cubriéndote completamente.",
+    energia: "Pureza, paz, claridad."
+},
+{
+    numero: 53,
+    titulo: "RAYO LILA – Transmutación Suave",
+    mensaje: "La energía lila convierte la dificultad en aprendizaje y luz.",
+    afirmacion: "Transformo lo que me limita en sabiduría y amor.",
+    ritual: "Visualiza un rayo lila penetrando tu corazón y mente.",
+    energia: "Liberación, perdón, evolución."
+},
+{
+    numero: 54,
+    titulo: "RAYO MULTICOLOR – Manifestación y Alegría",
+    mensaje: "Cuando tus pensamientos se alinean con la alegría, todo el universo conspira a tu favor.",
+    afirmacion: "Creo desde la luz, la alegría y el amor.",
+    ritual: "Visualiza un arcoíris envolviendo tus metas y sueños.",
+    energia: "Manifestación, creatividad, alegría."
+},
+{
+    numero: 55,
+    titulo: "RAYO ROSA FUERTE – Amor Propio",
+    mensaje: "Antes de dar amor, recuerda nutrirte y amarte a ti mismo.",
+    afirmacion: "Mi amor propio es inquebrantable y radiante.",
+    ritual: "Coloca tus manos sobre el corazón y repite: 'Yo me amo y me acepto.'",
+    energia: "Autoaceptación, paz interior, armonía emocional."
+},
+{
+    numero: 56,
+    titulo: "RAYO AZUL CLARO – Tranquilidad",
+    mensaje: "La calma es tu refugio. Desde ella, cada acción fluye con gracia.",
+    afirmacion: "Mi mente y mi corazón están en paz.",
+    ritual: "Respira profundamente y visualiza un río azul claro fluyendo dentro de ti.",
+    energia: "Serenidad, claridad mental, calma."
+},
+{
+    numero: 57,
+    titulo: "RAYO AMARILLO DORADO – Alegría del Espíritu",
+    mensaje: "La luz amarilla despierta la sonrisa del alma.",
+    afirmacion: "Mi corazón se ilumina con alegría divina.",
+    ritual: "Sonríe conscientemente al espejo o mientras meditas.",
+    energia: "Optimismo, entusiasmo, felicidad."
+},
+{
+    numero: 58,
+    titulo: "RAYO ROJO INTENSO – Acción y Coraje",
+    mensaje: "La pasión que sientes es la chispa que enciende tu camino.",
+    afirmacion: "Actúo con valentía y determinación sagrada.",
+    ritual: "Haz 5 movimientos energéticos fuertes (estiramiento o danza) visualizando la fuerza roja recorriendo tu cuerpo.",
+    energia: "Energía vital, decisión, motivación."
+},
+{
+    numero: 59,
+    titulo: "RAYO VERDE SUAVE – Curación Emocional",
+    mensaje: "La luz verde sana las emociones retenidas y despierta el amor interno.",
+    afirmacion: "Recibo sanación y calma en mi corazón.",
+    ritual: "Respira visualizando luz verde entrando con cada inhalación y limpiando tensiones con cada exhalación.",
+    energia: "Equilibrio emocional, sanación, paz."
+},
+{
+    numero: 60,
+    titulo: "RAYO PLATEADO SUAVE – Conexión Divina",
+    mensaje: "Permite que la energía plateada te conecte con los ángeles y tu guía interior.",
+    afirmacion: "Estoy en sintonía con la luz y la sabiduría divina.",
+    ritual: "Medita unos minutos con los ojos cerrados imaginando un halo plateado sobre ti.",
+    energia: "Protección espiritual, intuición, guía angelical."
+},
+{
+    numero: 61,
+    titulo: "PROPÓSITO – Camino del Alma",
+    mensaje: "Has llegado a este momento para avanzar hacia tu propósito divino. Cada paso cuenta, aunque aún no lo veas completo.",
+    afirmacion: "Sigo con confianza la guía de mi alma y el plan divino.",
+    ritual: "Visualiza un sendero iluminado frente a ti y da un pequeño paso simbólico en él.",
+    energia: "Dirección, claridad, misión de vida."
+},
+{
+    numero: 62,
+    titulo: "DESPERTAR – Abrir los Ojos del Espíritu",
+    mensaje: "Tu alma despierta al comprender su luz interna. Lo que antes parecía rutina ahora se revela como enseñanza.",
+    afirmacion: "Acepto mi despertar con apertura y gratitud.",
+    ritual: "Medita cinco minutos preguntando al cielo qué necesitas ver hoy.",
+    energia: "Conciencia, claridad espiritual, transformación."
+},
+{
+    numero: 63,
+    titulo: "INTUICIÓN – Voz Interna",
+    mensaje: "La respuesta que buscas siempre está en tu corazón. Escucha antes de actuar.",
+    afirmacion: "Confío en mi guía interna y actúo desde la verdad de mi alma.",
+    ritual: "Coloca una mano sobre tu corazón, cierra los ojos y respira tres veces profundamente.",
+    energia: "Claridad, discernimiento, seguridad interior."
+},
+{
+    numero: 64,
+    titulo: "RESILIENCIA – Fortaleza del Espíritu",
+    mensaje: "Todo desafío es un maestro. Cada obstáculo superado fortalece tu luz.",
+    afirmacion: "Soy fuerte y me levanto más sabio cada día.",
+    ritual: "Visualiza tus problemas convirtiéndose en luz que te rodea y protege.",
+    energia: "Coraje, perseverancia, poder interno."
+},
+{
+    numero: 65,
+    titulo: "SANACIÓN INTERIOR – Restaurar el Alma",
+    mensaje: "Dentro de ti hay un jardín que espera ser cuidado. Permítete sanar las heridas pasadas.",
+    afirmacion: "Mi alma se sana y se llena de luz cada día.",
+    ritual: "Cierra los ojos e imagina una luz verde sanando cada célula de tu cuerpo y cada emoción.",
+    energia: "Paz interior, bienestar, restauración."
+},
+{
+    numero: 66,
+    titulo: "ABUNDANCIA – Flujo Divino",
+    mensaje: "El universo siempre provee, incluso si no lo ves. Ábrete a recibir.",
+    afirmacion: "Recibo con gratitud las bendiciones infinitas que me rodean.",
+    ritual: "Visualiza un río dorado llenando tu vida de luz y oportunidades.",
+    energia: "Prosperidad, gratitud, flujo universal."
+},
+{
+    numero: 67,
+    titulo: "CRECIMIENTO – Evolución Continua",
+    mensaje: "Cada experiencia, buena o difícil, es una escalera hacia tu expansión espiritual.",
+    afirmacion: "Acepto crecer y evolucionar con amor y paciencia.",
+    ritual: "Reflexiona sobre un aprendizaje reciente y agradece por la lección.",
+    energia: "Transformación, aprendizaje, madurez espiritual."
+},
+{
+    numero: 68,
+    titulo: "LUZ INTERIOR – Brilla sin Miedo",
+    mensaje: "Tu alma es un faro que guía a otros. No escondas tu brillo por miedo o duda.",
+    afirmacion: "Mi luz interior ilumina mi camino y el de quienes me rodean.",
+    ritual: "Mira una vela encendida y respira su luz dentro de ti, expandiéndola.",
+    energia: "Confianza, liderazgo espiritual, inspiración."
+},
+{
+    numero: 69,
+    titulo: "ARMONÍA – Paz del Corazón",
+    mensaje: "La paz que buscas no está fuera, sino dentro de ti.",
+    afirmacion: "Cultivo armonía en mi mente, corazón y espíritu.",
+    ritual: "Escucha música suave y respira consciente, visualizando equilibrio en todo tu cuerpo.",
+    energia: "Equilibrio, serenidad, bienestar emocional."
+},
+{
+    numero: 70,
+    titulo: "CONEXIÓN DIVINA – Comunión con el Cielo",
+    mensaje: "Tu conexión con los ángeles y guías es constante. Solo necesitas abrir tu corazón.",
+    afirmacion: "Estoy conectado con la guía divina en cada momento.",
+    ritual: "Levanta tus manos hacia el cielo y siente el contacto con la luz superior.",
+    energia: "Inspiración, guía, apertura espiritual."
+},
+{
+    numero: 71,
+    titulo: "REVELACIÓN – Descubrir la Verdad",
+    mensaje: "Los velos caen y la claridad llega. Lo que antes estaba oculto ahora se muestra.",
+    afirmacion: "Acepto la verdad con amor y gratitud.",
+    ritual: "Medita con vela blanca y pide claridad sobre lo que necesitas comprender.",
+    energia: "Intuición, claridad, conocimiento espiritual."
+},
+{
+    numero: 72,
+    titulo: "LIBERACIÓN – Soltar para Fluir",
+    mensaje: "Lo que retienes te limita. Libéralo y abre espacio para lo nuevo.",
+    afirmacion: "Suelto lo que ya no me sirve y fluyo con la vida.",
+    ritual: "Escribe lo que deseas liberar y quémalo o déjalo ir simbólicamente.",
+    energia: "Desapego, renovación, paz."
+},
+{
+    numero: 73,
+    titulo: "MOTIVACIÓN – Avanza con Confianza",
+    mensaje: "La energía de tu alma te impulsa hacia adelante. Da un paso hoy, aunque pequeño.",
+    afirmacion: "Mi impulso interior me guía con amor y propósito.",
+    ritual: "Visualiza un camino luminoso y camina un paso simbólico hacia él.",
+    energia: "Acción consciente, determinación, fuerza interior."
+},
+{
+    numero: 74,
+    titulo: "SABIDURÍA – Escuchar con el Corazón",
+    mensaje: "Las respuestas llegan cuando aprendes a escuchar tu voz interna y la del universo.",
+    afirmacion: "Mi sabiduría interior guía mis decisiones con claridad.",
+    ritual: "Medita cinco minutos en silencio preguntando a tu corazón la dirección correcta.",
+    energia: "Claridad, discernimiento, guía espiritual."
+},
+{
+    numero: 75,
+    titulo: "INSPIRACIÓN – Fluye con la Creatividad",
+    mensaje: "La creatividad del alma es un regalo divino. Permite que fluya sin juicio.",
+    afirmacion: "Expreso mi luz a través de la creatividad y la alegría.",
+    ritual: "Toma un lápiz y dibuja o escribe lo que tu alma quiera comunicar.",
+    energia: "Inspiración, expresión, alegría."
+},
+{
+    numero: 76,
+    titulo: "DETERMINACIÓN – Persistir con Fe",
+    mensaje: "No abandones. Cada esfuerzo sincero es guiado y protegido por los ángeles.",
+    afirmacion: "Sigo mi camino con fe y constancia, confiando en la luz divina.",
+    ritual: "Repite 3 veces: 'Sigo adelante con fuerza y amor.' mientras visualizas luz dorada rodeándote.",
+    energia: "Persistencia, coraje, confianza."
+},
+{
+    numero: 77,
+    titulo: "SERENIDAD – Paz en el Presente",
+    mensaje: "La calma no es ausencia de movimiento, sino armonía con la vida.",
+    afirmacion: "Estoy en paz conmigo y con el universo.",
+    ritual: "Respira profundo 5 veces y siente cómo cada exhalación libera tensión.",
+    energia: "Paz, equilibrio, bienestar emocional."
+},
+{
+    numero: 78,
+    titulo: "ESPIRITUALIDAD – Sintonía con la Luz",
+    mensaje: "Tu alma busca conexión con algo más grande. Escucha, siente, confía.",
+    afirmacion: "Mi alma se eleva y se alinea con la luz divina.",
+    ritual: "Dedica 5 minutos a meditar o rezar sintiendo la presencia angelical.",
+    energia: "Elevación, intuición, guía angelical."
+},
+{
+    numero: 79,
+    titulo: "ABRIR EL CORAZÓN – Amor y Vulnerabilidad",
+    mensaje: "La verdadera fuerza del alma está en el amor que se atreve a mostrarse.",
+    afirmacion: "Mi corazón se abre al amor, la compasión y la luz.",
+    ritual: "Visualiza una luz rosada expandiéndose desde tu corazón hacia todo tu cuerpo.",
+    energia: "Vulnerabilidad, conexión, amor incondicional."
+},
+{
+    numero: 80,
+    titulo: "ESPERANZA RENOVADA – Luz en la Oscuridad",
+    mensaje: "No importa cuán difícil parezca, la esperanza siempre encuentra un camino.",
+    afirmacion: "Mantengo la fe y confío en los milagros del universo.",
+    ritual: "Visualiza un amanecer brillante llenando tu corazón de luz y energía positiva.",
+    energia: "Optimismo, fe, fuerza interior."
+},
+{
+    numero: 81,
+    titulo: "SINCRONICIDAD – Mensajes Ocultos",
+    mensaje: "Cada coincidencia tiene un propósito. Observa, aprende y confía.",
+    afirmacion: "Veo las señales del universo y sigo su guía divina.",
+    ritual: "Nota tres coincidencias del día y agradece por ellas.",
+    energia: "Atención, claridad, alineación."
+},
+{
+    numero: 82,
+    titulo: "CICLOS – Fluir con la Vida",
+    mensaje: "Todo pasa en su tiempo. No te aferres ni luches contra lo inevitable.",
+    afirmacion: "Fluyo con los ciclos de la vida y confío en la sabiduría divina.",
+    ritual: "Observa la naturaleza (luna, sol, agua) y reflexiona sobre tus propios ciclos.",
+    energia: "Paciencia, aceptación, renovación."
+},
+{
+    numero: 83,
+    titulo: "OPORTUNIDAD – Puertas Abiertas",
+    mensaje: "Lo que parece un simple momento puede ser un portal hacia tu destino.",
+    afirmacion: "Estoy abierto a recibir las oportunidades divinas que llegan a mi vida.",
+    ritual: "Cada mañana visualiza una puerta luminosa abriéndose frente a ti.",
+    energia: "Apertura, iniciativa, manifestación."
+},
+{
+    numero: 84,
+    titulo: "COINCIDENCIAS – Mensajes del Alma",
+    mensaje: "Ninguna experiencia es casual. Todo forma parte del aprendizaje de tu alma.",
+    afirmacion: "Confío en que todo sucede para mi mayor bien.",
+    ritual: "Anota coincidencias significativas y reflexiona sobre su enseñanza.",
+    energia: "Claridad, intuición, guía espiritual."
+},
+{
+    numero: 85,
+    titulo: "LUZ GUÍA – Señales Divinas",
+    mensaje: "La luz siempre te indica el camino, incluso en la oscuridad.",
+    afirmacion: "Sigo la luz divina que me guía hacia mi propósito.",
+    ritual: "Visualiza una luz brillante delante de ti cada vez que necesites dirección.",
+    energia: "Orientación, seguridad, protección angelical."
+},
+{
+    numero: 86,
+    titulo: "CONFIRMACIÓN – Mensaje de los Ángeles",
+    mensaje: "Cuando algo resuena profundamente en tu corazón, es la confirmación de los cielos.",
+    afirmacion: "Reconozco y acepto los mensajes que me llegan del universo.",
+    ritual: "Medita en una situación y escucha tu intuición para sentir la respuesta.",
+    energia: "Seguridad, fe, alineación."
+},
+{
+    numero: 87,
+    titulo: "CAMBIO – Renovación",
+    mensaje: "El cambio es inevitable y sagrado. Recíbelo con amor y apertura.",
+    afirmacion: "Acepto el cambio y confío en la guía divina.",
+    ritual: "Visualiza una puerta cerrándose suavemente y otra abriéndose llena de luz.",
+    energia: "Transformación, adaptación, renovación."
+},
+{
+    numero: 88,
+    titulo: "SEÑALES – Mensajes en el Camino",
+    mensaje: "Presta atención a lo que ocurre a tu alrededor; los mensajes están en los detalles.",
+    afirmacion: "Observo con atención y comprendo las señales del universo.",
+    ritual: "Durante el día, toma nota de símbolos, números o palabras repetidas.",
+    energia: "Conciencia, intuición, alineación."
+},
+{
+    numero: 89,
+    titulo: "DIRECCIÓN – Camino Claro",
+    mensaje: "Cuando te sientes perdido, los ángeles envían claridad. Confía en el proceso.",
+    afirmacion: "Sigo la dirección de mi alma con confianza y amor.",
+    ritual: "Antes de una decisión importante, respira y pide señal divina clara.",
+    energia: "Confianza, propósito, guía interior."
+},
+{
+    numero: 90,
+    titulo: "EXPANSIÓN – Crecimiento del Alma",
+    mensaje: "Tu alma está lista para crecer y explorar nuevos horizontes.",
+    afirmacion: "Me abro a la expansión y al aprendizaje continuo.",
+    ritual: "Visualiza tu energía extendiéndose hacia el universo, absorbiendo luz.",
+    energia: "Evolución, apertura, desarrollo espiritual."
+},
+{
+    numero: 91,
+    titulo: "PROTECCIÓN UNIVERSAL – Cobijo Celestial",
+    mensaje: "No estás solo; la energía del cielo siempre te envuelve y protege.",
+    afirmacion: "Estoy protegido y guiado en cada paso que doy.",
+    ritual: "Visualiza un círculo de luz dorada a tu alrededor mientras respiras profundo.",
+    energia: "Seguridad, fe, confianza."
+},
+{
+    numero: 92,
+    titulo: "RECIBIR – Abierto a la Bendición",
+    mensaje: "Permitir que el amor y la luz entren en tu vida es un acto sagrado.",
+    afirmacion: "Acepto con gratitud las bendiciones que el universo me ofrece.",
+    ritual: "Cada mañana agradece tres cosas que hoy recibirás.",
+    energia: "Gratitud, abundancia, apertura."
+},
+{
+    numero: 93,
+    titulo: "ENERGÍA POSITIVA – Vibración Elevada",
+    mensaje: "Todo lo que vibra alto atrae más luz y amor hacia ti.",
+    afirmacion: "Mi vibración es pura, elevada y llena de luz.",
+    ritual: "Escucha música que te haga sentir alegría y deja que tu energía se expanda.",
+    energia: "Alegría, bienestar, armonía."
+},
+{
+    numero: 94,
+    titulo: "INTENCIÓN – Crear con Luz",
+    mensaje: "La intención clara es un faro que atrae los resultados divinos.",
+    afirmacion: "Mis intenciones se alinean con la sabiduría universal.",
+    ritual: "Escribe tu intención del día y léela con concentración antes de dormir.",
+    energia: "Manifestación, claridad, propósito."
+},
+{
+    numero: 95,
+    titulo: "CONEXIÓN – Todo está Unido",
+    mensaje: "El amor del universo te rodea y conecta con todo lo que existe.",
+    afirmacion: "Siento la conexión profunda con la vida y los ángeles.",
+    ritual: "Medita sintiendo que tu corazón se expande y toca el corazón del universo.",
+    energia: "Unidad, empatía, armonía."
+},
+{
+    numero: 96,
+    titulo: "REFLEXIÓN – Aprender del Camino",
+    mensaje: "Cada experiencia tiene un mensaje oculto. Tómate tiempo para ver lo aprendido.",
+    afirmacion: "Observo con atención y extraigo la enseñanza de cada experiencia.",
+    ritual: "Escribe una lección importante del día y reflexiona sobre su significado.",
+    energia: "Sabiduría, introspección, comprensión."
+},
+{
+    numero: 97,
+    titulo: "MIRAR ADENTRO – Respuesta Interna",
+    mensaje: "Las respuestas no siempre están afuera; tu alma ya las conoce.",
+    afirmacion: "Confío en mi guía interior y sigo la voz de mi corazón.",
+    ritual: "Medita en silencio y escucha lo que tu corazón susurra.",
+    energia: "Intuición, auto-descubrimiento, paz interior."
+},
+{
+    numero: 98,
+    titulo: "PROPÓSITO SUPERIOR – Luz del Camino",
+    mensaje: "Cada acción consciente te acerca a tu misión más elevada.",
+    afirmacion: "Sigo la luz de mi propósito con amor y claridad.",
+    ritual: "Visualiza una luz brillante guiando tus próximos pasos.",
+    energia: "Dirección, enfoque, misión de vida."
+},
+{
+    numero: 99,
+    titulo: "RECONOCIMIENTO – Ver la Luz",
+    mensaje: "Reconocer tu propio valor es abrir la puerta a milagros.",
+    afirmacion: "Veo mi luz y permito que otros la vean también.",
+    ritual: "Escribe tres cualidades positivas de ti y léelas en voz alta.",
+    energia: "Autoestima, confianza, empoderamiento."
+},
+{
+    numero: 100,
+    titulo: "AMOR UNIVERSAL – Todo es Uno",
+    mensaje: "El amor no tiene límites. Todo y todos estamos conectados por la misma luz divina.",
+    afirmacion: "Siento y comparto el amor infinito que fluye en todo el universo.",
+    ritual: "Visualiza tu corazón expandiéndose y tocando a todos los seres con luz rosada.",
+    energia: "Unidad, paz, compasión universal."
+}
+    // ... Aquí se deben agregar todas las cartas hasta la número 100 siguiendo el mismo formato
+];
+
+function mostrarCarta(numero) {
+    const carta = cards.find(c => c.numero === numero);
+    const cartaDiv = document.getElementById('carta');
+    if (carta) {
+        cartaDiv.innerHTML = `
+            <div class="titulo">${carta.titulo}</div>
+            <div class="mensaje"><span class="label">Mensaje:</span> ${carta.mensaje}</div>
+            <div class="afirmacion"><span class="label">Afirmación:</span> ${carta.afirmacion}</div>
+            <div class="ritual"><span class="label">Ritual:</span> ${carta.ritual}</div>
+            <div class="energia"><span class="label">Energía:</span> ${carta.energia}</div>
+        `;
+    } else {
+        cartaDiv.innerHTML = "<div>¡Carta no encontrada!</div>";
+    }
+}
+
+document.getElementById('mostrarBtn').addEventListener('click', () => {
+    const numero = parseInt(document.getElementById('numeroCarta').value);
+    mostrarCarta(numero);
+});
+
+document.getElementById('aleatoriaBtn').addEventListener('click', () => {
+    const numero = Math.floor(Math.random() * cards.length) + 1;
+    mostrarCarta(numero);
+});
+
+document.getElementById('limpiarBtn').addEventListener('click', () => {
+    document.getElementById('numeroCarta').value = '';
+    document.getElementById('carta').innerHTML = '';
+});
+</script>
+
+</body>
+</html>
